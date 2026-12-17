@@ -36,6 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is now `"grid"` rather than `"Space.GRID"`.
   [\#42](https://github.com/mlwp-tools/mlwp-data-specs/pull/42), @leifdenby
 
+### Fixed
+
+- A `lead_time` coordinate with a `timedelta64` dtype no longer needs a `units`
+  attribute; only a numeric `lead_time` does. xarray keeps the units of
+  timedeltas in `encoding`, so a dataset with `units` in `lead_time.attrs` could
+  not be written to zarr/netCDF, and a CF-encoded file read back failed the
+  check. A `timedelta64` `lead_time` that still has a `units` attribute gives a
+  WARNING. [\#39](https://github.com/mlwp-tools/mlwp-data-specs/issues/39),
+  @leifdenby
+
 ## [0.1.0](https://github.com/mlwp-tools/mlwp-data-specs/releases/tag/v0.1.0)
 
 First release of `mlwp-data-specs`, a trait-based dataset specification and

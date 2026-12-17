@@ -124,7 +124,12 @@ def validate_dataset(
         spec_text += """
     - `reference_time` MUST have `standard_name` equal to `forecast_reference_time` or `time`.
     - `lead_time` MUST have `standard_name` equal to `forecast_period`.
-    - `lead_time` MUST have `units` in one of: `s`, `seconds`, `h`, `hours`.
+    - Unless `lead_time` has a `timedelta64` dtype, it MUST have `units` in one
+      of: `s`, `seconds`, `h`, `hours`. A `timedelta64` `lead_time` carries its
+      unit in the dtype, and xarray keeps its `units` in `encoding`, so it
+      needs no `units` attribute.
+    - A `timedelta64` `lead_time` SHOULD NOT have a `units` attribute: xarray
+      refuses to write such a dataset to zarr or netCDF.
     - If `valid_time` is present, it MUST have `standard_name` equal to `time`.
     """
     elif trait == Time.OBSERVATION:
