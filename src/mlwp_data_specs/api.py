@@ -122,6 +122,55 @@ def _resolve_trait(
     return arg_trait if arg_trait is not None else attr_trait
 
 
+def run_selected_validations(
+    ds: xr.Dataset | None,
+    *,
+    space: str | None,
+    time: str | None,
+    uncertainty: str | None,
+) -> tuple[ValidationReport, list[str]]:
+    """Run validations for all selected traits.
+
+    Each trait spec checks its own global attribute. The attributes of the
+    traits that are not selected are checked for validity only.
+
+    Parameters
+    ----------
+    ds : xr.Dataset | None
+        Dataset to validate. May be ``None`` when checks are patched out in
+        markdown rendering mode.
+    space : str | None
+        Selected space profile, one of the `Space` members.
+    time : str | None
+        Selected time profile, one of the `Time` members.
+    uncertainty : str | None
+        Selected uncertainty profile, one of the `Uncertainty` members.
+
+    Returns
+    -------
+    tuple[ValidationReport, list[str]]
+        Combined validation report and list of rendered trait markdown specs.
+    """
+    report = ValidationReport()
+    spec_texts: list[str] = []
+
+    for trait_axis, trait_cls, trait, validate in (
+        ("space", Space, space, validate_space),
+        ("time", Time, time, validate_time),
+        ("uncertainty", Uncertainty, uncertainty, validate_uncertainty),
+    ):
+        if trait is None:
+            report += check_trait_attribute(
+                ds, trait_axis=trait_axis, trait_cls=trait_cls
+            )
+        else:
+            trait_report, spec = validate(ds, trait=trait)
+            report += trait_report
+            spec_texts.append(spec)
+
+    return report, spec_texts
+
+
 def validate_dataset(
     ds: xr.Dataset,
     *,
@@ -170,30 +219,7 @@ def validate_dataset(
     if not any([time_trait, space_trait, uncertainty_trait]):
         raise ValueError("At least one trait must be selected")
 
-    report = ValidationReport()
-
-    if time_trait is not None:
-        trait_report, _ = validate_time(ds, trait=time_trait)
-        report += trait_report
-
-    if space_trait is not None:
-        trait_report, _ = validate_space(ds, trait=space_trait)
-        report += trait_report
-
-    if uncertainty_trait is not None:
-        trait_report, _ = validate_uncertainty(ds, trait=uncertainty_trait)
-        report += trait_report
-
-    # trait specs check their own attribute; check the rest for validity only
-    unvalidated = [
-        ("time", Time, time_trait, TIME_TRAIT_ATTR),
-        ("space", Space, space_trait, SPACE_TRAIT_ATTR),
-        ("uncertainty", Uncertainty, uncertainty_trait, UNCERTAINTY_TRAIT_ATTR),
-    ]
-    for trait_axis, trait_cls, trait, attr_name in unvalidated:
-        if trait is None and attr_name in ds.attrs:
-            report += check_trait_attribute(
-                ds, trait_axis=trait_axis, trait_cls=trait_cls
-            )
-
+    report, _ = run_selected_validations(
+        ds, space=space_trait, time=time_trait, uncertainty=uncertainty_trait
+    )
     return report

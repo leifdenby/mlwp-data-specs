@@ -55,6 +55,16 @@ def test_cli_runs_selected_traits(monkeypatch: MonkeyPatch) -> None:
     assert code == 0
 
 
+def test_cli_reports_invalid_attribute_of_unselected_trait(
+    monkeypatch: MonkeyPatch,
+) -> None:
+    """CLI fails on an invalid attribute even when its trait is not selected."""
+    ds = _forecast_grid_ds()
+    ds.attrs["mlwp_time_trait"] = "nowcast"
+    monkeypatch.setattr(xr, "open_zarr", lambda *args, **kwargs: ds)
+    assert cli.main(["dummy.zarr", "--space", Space.GRID]) == 1
+
+
 def test_cli_print_spec_markdown(capsys: CaptureFixture[str]) -> None:
     """CLI prints markdown spec text when `--print-spec-markdown` is set."""
     code = cli.main(["--space", Space.GRID, "--print-spec-markdown"])

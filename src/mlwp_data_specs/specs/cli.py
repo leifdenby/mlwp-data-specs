@@ -9,16 +9,8 @@ import xarray as xr
 from loguru import logger
 
 from mlwp_data_specs import __version__
-from mlwp_data_specs.specs.reporting import ValidationReport, skip_all_checks
-from mlwp_data_specs.specs.traits.spatial_coordinate import (
-    validate_dataset as validate_space,
-)
-from mlwp_data_specs.specs.traits.time_coordinate import (
-    validate_dataset as validate_time,
-)
-from mlwp_data_specs.specs.traits.uncertainty import (
-    validate_dataset as validate_uncertainty,
-)
+from mlwp_data_specs.api import run_selected_validations
+from mlwp_data_specs.specs.reporting import skip_all_checks
 from mlwp_data_specs.trait_profiles import Space, StrEnumLike, Time, Uncertainty
 
 
@@ -104,53 +96,6 @@ def _print_list(title: str, values: list[str]) -> None:
         print(f"  - {value}")
 
 
-def _run_selected_validations(
-    ds: xr.Dataset | None,
-    *,
-    space: str | None,
-    time: str | None,
-    uncertainty: str | None,
-) -> tuple[ValidationReport, list[str]]:
-    """Run validations for all selected traits.
-
-    Parameters
-    ----------
-    ds : xr.Dataset | None
-        Dataset to validate. May be ``None`` when checks are patched out in
-        markdown rendering mode.
-    space : str | None
-        Selected space profile, one of the `Space` members.
-    time : str | None
-        Selected time profile, one of the `Time` members.
-    uncertainty : str | None
-        Selected uncertainty profile, one of the `Uncertainty` members.
-
-    Returns
-    -------
-    tuple[ValidationReport, list[str]]
-        Combined validation report and list of rendered trait markdown specs.
-    """
-    report = ValidationReport()
-    spec_texts: list[str] = []
-
-    if space is not None:
-        trait_report, spec = validate_space(ds, trait=space)
-        report += trait_report
-        spec_texts.append(spec)
-
-    if time is not None:
-        trait_report, spec = validate_time(ds, trait=time)
-        report += trait_report
-        spec_texts.append(spec)
-
-    if uncertainty is not None:
-        trait_report, spec = validate_uncertainty(ds, trait=uncertainty)
-        report += trait_report
-        spec_texts.append(spec)
-
-    return report, spec_texts
-
-
 @logger.catch
 def main(argv: Sequence[str] | None = None) -> int:
     """Run trait validation from CLI arguments.
@@ -195,7 +140,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.print_spec_markdown:
         with skip_all_checks():
-            _, specs = _run_selected_validations(
+            _, specs = run_selected_validations(
                 ds=None,
                 space=space,
                 time=time,
@@ -214,7 +159,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if storage_options:
         ds.encoding.setdefault("storage_options", storage_options)
 
-    report, _ = _run_selected_validations(
+    report, _ = run_selected_validations(
         ds=ds,
         space=space,
         time=time,
