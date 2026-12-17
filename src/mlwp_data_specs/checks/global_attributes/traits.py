@@ -39,8 +39,8 @@ def check_trait_attribute(
     -------
     ValidationReport
         PASS if the attribute is absent, or valid and (when ``trait`` is given)
-        matching ``trait``; FAIL if it is not a valid profile value; WARNING if
-        it names a different valid profile than ``trait``.
+        matching ``trait``; FAIL if it is not a string or not a valid profile
+        value; WARNING if it names a different valid profile than ``trait``.
     """
     report = ValidationReport()
     section = SECTION_MAP[trait_axis]
@@ -50,6 +50,15 @@ def check_trait_attribute(
     value = ds.attrs.get(attr_name)
     if value is None:
         report.add(section, requirement, "PASS", "Optional attribute not set")
+        return report
+
+    if not isinstance(value, str):
+        report.add(
+            section,
+            requirement,
+            "FAIL",
+            f"Value {value!r} is of type {type(value).__name__}, not a string",
+        )
         return report
 
     if value not in trait_cls:

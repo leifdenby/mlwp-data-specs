@@ -159,6 +159,7 @@ def validate_dataset(
 
     - The dataset MAY include the global attribute `{UNCERTAINTY_TRAIT_ATTR}` to
       declare its uncertainty trait profile.
+    - If present, `{UNCERTAINTY_TRAIT_ATTR}` MUST be a string.
     - If present, `{UNCERTAINTY_TRAIT_ATTR}` MUST be one of: {allowed}.
     - If present, `{UNCERTAINTY_TRAIT_ATTR}` SHOULD equal `{trait}`, the
       profile being validated.

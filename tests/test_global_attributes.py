@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pytest
 import xarray as xr
 
@@ -17,14 +18,20 @@ from mlwp_data_specs.trait_profiles import Time
         ({TIME_TRAIT_ATTR: Time.FORECAST}, "PASS"),
         ({TIME_TRAIT_ATTR: Time.OBSERVATION}, "WARNING"),
         ({TIME_TRAIT_ATTR: "nowcast"}, "FAIL"),
+        ({TIME_TRAIT_ATTR: b"forecast"}, "FAIL"),
+        ({TIME_TRAIT_ATTR: ["forecast"]}, "FAIL"),
+        ({TIME_TRAIT_ATTR: np.array(["forecast", "observation"])}, "FAIL"),
+        ({TIME_TRAIT_ATTR: 1}, "FAIL"),
     ],
 )
-def test_check_trait_attribute(attrs: dict[str, str], expected_status: str) -> None:
+def test_check_trait_attribute(attrs: dict[str, object], expected_status: str) -> None:
     """Absent or matching attributes pass, mismatches warn, invalid values fail.
+
+    Non-string values fail, even when they hold a valid profile name.
 
     Parameters
     ----------
-    attrs : dict[str, str]
+    attrs : dict[str, object]
         Global attributes of the test dataset.
     expected_status : str
         Expected status of the single reported result.

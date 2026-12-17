@@ -147,6 +147,7 @@ def validate_dataset(
 
     - The dataset MAY include the global attribute `{SPACE_TRAIT_ATTR}` to declare its
       spatial trait profile.
+    - If present, `{SPACE_TRAIT_ATTR}` MUST be a string.
     - If present, `{SPACE_TRAIT_ATTR}` MUST be one of: {allowed}.
     - If present, `{SPACE_TRAIT_ATTR}` SHOULD equal `{trait}`, the profile being
       validated.

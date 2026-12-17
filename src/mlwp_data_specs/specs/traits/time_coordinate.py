@@ -142,6 +142,7 @@ def validate_dataset(
 
     - The dataset MAY include the global attribute `{TIME_TRAIT_ATTR}` to declare its
       time trait profile.
+    - If present, `{TIME_TRAIT_ATTR}` MUST be a string.
     - If present, `{TIME_TRAIT_ATTR}` MUST be one of: {allowed}.
     - If present, `{TIME_TRAIT_ATTR}` SHOULD equal `{trait}`, the profile being
       validated.
